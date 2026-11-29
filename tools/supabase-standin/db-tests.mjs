@@ -13,6 +13,10 @@ create schema auth;
 create table auth.users (id uuid primary key default gen_random_uuid(), email text, phone text, raw_user_meta_data jsonb default '{}', email_confirmed_at timestamptz default now());
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create function auth.role() returns text language sql stable as $$ select current_setting('request.jwt.claim.role', true) $$;
+create table auth.sessions (id uuid primary key, user_id uuid not null, aal text default 'aal2', not_after timestamptz, created_at timestamptz default now());
+create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('sub', auth.uid(), 'role', auth.role(), 'aal', 'aal2', 'session_id', auth.uid()) $$;
+create function auth.add_session() returns trigger language plpgsql as $$ begin insert into auth.sessions (id, user_id) values (new.id, new.id); return new; end $$;
+create trigger add_session after insert on auth.users for each row execute function auth.add_session();
 grant usage on schema auth to anon, authenticated;
 grant execute on all functions in schema auth to anon, authenticated;
 grant usage on schema public to anon, authenticated, service_role;
@@ -86,21 +90,26 @@ ok(seeOthers.rows[0].c === 1, "customer sees only own profile");
 await expectError("authenticated", cust, `select public.admin_set_stock($1, 5)`, [await sizeId("biltong-traditional", "250g")], "NOT_ADMIN", "customer cannot set stock");
 await expectError("anon", null, `select public.admin_set_stock($1, 5)`, [await sizeId("biltong-traditional", "250g")], "permission denied", "anon cannot call admin functions");
 
-// Admin sets stock
-const s250 = await sizeId("biltong-traditional", "250g");
-await as("authenticated", admin, () => db.query(`select public.admin_set_stock($1, 3, 'First count')`, [s250]));
-await as("authenticated", admin, () => db.query(`select public.admin_adjust_stock($1, 2, 'restock', 'Wednesday batch')`, [s250]));
-ok(await stockOf("biltong-traditional", "250g") === 5, "admin set 3 then restocked +2 = 5");
+// Admin counts stock: grams per product since 0026 (Drywors here; the tests order biltong everywhere)
+const s250 = await sizeId("drywors-classic", "250g");
+const grams = async (p) => (await db.query(`select stock_amount from public.products where id=$1`, [p])).rows[0].stock_amount;
+await expectError("authenticated", cust, `select public.admin_set_product_stock('drywors-classic', 500)`, [], "NOT_ADMIN", "customer cannot count stock");
+await as("authenticated", admin, () => db.query(`select public.admin_set_product_stock('drywors-classic', 750, 'First count')`));
+await as("authenticated", admin, () => db.query(`select public.admin_adjust_product_stock('drywors-classic', 500, 'restock', 'Wednesday batch')`));
+ok(await grams("drywors-classic") === 1250 && await stockOf("drywors-classic", "250g") === 5 && await stockOf("drywors-classic", "1kg") === 1, "admin counted 750 g then added 500 g = 1250 g: 5 × 250g, 1 × 1kg on the site");
+await expectError("authenticated", admin, `select public.admin_set_stock($1, 3)`, [s250], "use_admin_set_product_stock", "the per-pack count is retired (0026)");
 
 // Place orders
 const order = (items, extra = {}) => ({ name: "Dana", phone: "054-123-4567", zone_id: "zone_1_tel_aviv", city: "Tel Aviv", street: "Dizengoff 1", language: "he", requested_delivery_date: "2099-01-05", items, ...extra });
 const placed = await as("authenticated", guest, () => db.query(`select public.place_order($1::jsonb) r`, [JSON.stringify(order([
   { product_id: "biltong-traditional", size: "250g", quantity: 2, price: 1 },
   { product_id: "biltong-traditional", size: "100g", quantity: 1 },
+  { product_id: "drywors-classic", size: "250g", quantity: 2 },
 ]))]));
 const r = placed.rows[0].r;
-ok(r.reference.startsWith("SB-") && Number(r.subtotal) === 250 && Number(r.delivery_fee) === 65 && Number(r.total) === 315, `guest order priced by DB, ignores browser price: ${JSON.stringify(r)}`);
-ok(await stockOf("biltong-traditional", "250g") === 3, "stock 5 - 2 = 3");
+ok(r.reference.startsWith("SB-") && Number(r.subtotal) === 450 && Number(r.delivery_fee) === 65 && Number(r.total) === 515, `guest order priced by DB, ignores browser price: ${JSON.stringify(r)}`);
+ok(await grams("drywors-classic") === 750 && await stockOf("drywors-classic", "250g") === 3, "1250 g − 2 × 250 g = 750 g (3 × 250g left)");
+ok(await stockOf("biltong-traditional", "250g") === null, "an uncounted product never sells out");
 
 // 0015: guests order without an account; email optional and not confirmed
 const anonOrder = await as("anon", null, () => db.query(`select public.place_order($1::jsonb) r`, [JSON.stringify(order([{ product_id: "biltong-traditional", size: "500g", quantity: 1 }], { phone: "0507770001", email: "visitor@example.test" }))]));
@@ -152,7 +161,7 @@ await as("authenticated", guest, () => db.query(`select public.place_order($1::j
 ok((await db.query(`select full_name from public.profiles where id=$1`, [guest])).rows[0].full_name === "Guest Kept", "saved details are never overwritten");
 ok(await stockOf("biltong-traditional", "100g") === null, "untracked size stays untracked");
 
-await expectError("authenticated", guest, `select public.place_order($1::jsonb)`, [JSON.stringify(order([{ product_id: "biltong-traditional", size: "250g", quantity: 4 }]))], "OUT_OF_STOCK:biltong-traditional:250g:3", "cannot order more than stock");
+await expectError("authenticated", guest, `select public.place_order($1::jsonb)`, [JSON.stringify(order([{ product_id: "drywors-classic", size: "250g", quantity: 4 }]))], "OUT_OF_STOCK:drywors-classic:250g:3", "cannot order more than stock");
 ok(Number((await db.query(`select max(min_order) m from public.delivery_zones`)).rows[0].m) === 0, "no area has a minimum order");
 await db.query(`update public.delivery_zones set min_order = 80 where id <> 'modiin'`); // the rule still works if one is set
 await expectError("authenticated", guest, `select public.place_order($1::jsonb)`, [JSON.stringify(order([{ product_id: "biltong-traditional", size: "100g", quantity: 1 }]))], "BELOW_MINIMUM:80", "minimum order for delivery");
@@ -177,27 +186,25 @@ ok(custHist.rows[0].c === 1, "customer sees own order history only");
 // Admin app flows
 const all = await as("authenticated", admin, () => db.query(`select count(*)::int c from public.order_overview`));
 ok(all.rows[0].c === 9, "admin sees all orders (6 + 3 guest orders from 0015): " + all.rows[0].c);
-await as("authenticated", admin, () => db.query(`update public.orders set status='confirmed' where reference=$1`, [r.reference]));
-await as("authenticated", admin, () => db.query(`update public.orders set status='cancelled' where reference=$1`, [r.reference]));
-ok(await stockOf("biltong-traditional", "250g") === 5, "cancel gives stock back (3 + 2 = 5)");
+await as("authenticated", admin, () => db.query(`select public.admin_set_status(id, 'confirmed', null) from public.orders where reference=$1`, [r.reference]));
+await as("authenticated", admin, () => db.query(`select public.admin_set_status(id, 'cancelled', null) from public.orders where reference=$1`, [r.reference]));
+ok(await grams("drywors-classic") === 1250, "cancel gives the grams back (750 + 500)");
 const o1 = (await db.query(`select confirmed_at, cancelled_at from public.orders where reference=$1`, [r.reference])).rows[0];
 ok(o1.confirmed_at && o1.cancelled_at, "status timestamps set");
-await as("authenticated", admin, () => db.query(`update public.orders set status='preparing' where reference=$1`, [r.reference]));
-ok(await stockOf("biltong-traditional", "250g") === 3, "reopening takes stock again");
-await as("authenticated", admin, () => db.query(`select public.admin_set_stock($1, 1)`, [s250]));
-await as("authenticated", admin, () => db.query(`update public.orders set status='cancelled' where reference=$1`, [r.reference]));
-await as("authenticated", admin, () => db.query(`select public.admin_set_stock($1, 0)`, [s250]));
-await expectError("authenticated", admin, `update public.orders set status='new' where reference=$1`, [r.reference], "product_sizes_stock_check", "cannot reopen when the stock is gone");
+await as("authenticated", admin, () => db.query(`select public.admin_set_status(id, 'preparing', null) from public.orders where reference=$1`, [r.reference]));
+ok(await grams("drywors-classic") === 750, "reopening takes them again");
+await as("authenticated", admin, () => db.query(`select public.admin_set_product_stock('drywors-classic', 250)`));
+await as("authenticated", admin, () => db.query(`select public.admin_set_status(id, 'cancelled', null) from public.orders where reference=$1`, [r.reference]));
+await as("authenticated", admin, () => db.query(`select public.admin_set_product_stock('drywors-classic', 0)`));
+await expectError("authenticated", admin, `select public.admin_set_status(id, 'new', null) from public.orders where reference=$1`, [r.reference], "products_stock_amount_check", "cannot reopen when the stock is gone");
 const hist = (await db.query(`select string_agg(coalesce(from_status::text,'-')||'>'||to_status, ' ' order by id) h from public.order_status_history where order_id=(select id from public.orders where reference=$1)`, [r.reference])).rows[0].h;
 ok(hist === "->new new>confirmed confirmed>cancelled cancelled>preparing preparing>cancelled", "status history: " + hist);
-const moves = (await db.query(`select reason, change, stock_after, note from public.stock_movements where size_id=$1 order by id`, [s250])).rows.map(m => `${m.reason}${m.change >= 0 ? "+" : ""}${m.change}=${m.stock_after}`);
-ok(moves.join(" ") === "correction+3=3 restock+2=5 order-2=3 order_cancelled+2=5 order_restored-2=3 correction-2=1 order_cancelled+2=3 correction-3=0", "stock log: " + moves.join(" "));
-const direct = await as("authenticated", admin, () => db.query(`update public.product_sizes set stock = 7 where id=$1`, [s250]));
-const lastMove = (await db.query(`select reason from public.stock_movements where size_id=$1 order by id desc limit 1`, [s250])).rows[0].reason;
-ok(lastMove === "adjustment", "a direct stock edit is logged as adjustment");
+const moves = (await db.query(`select reason, change, stock_after from public.product_stock_moves where product_id='drywors-classic' order by id`)).rows.map(m => `${m.reason}${m.change >= 0 ? "+" : ""}${m.change}=${m.stock_after}`);
+ok(moves.join(" ") === "correction+750=750 restock+500=1250 order-500=750 order_cancelled+500=1250 order_restored-500=750 correction-500=250 order_cancelled+500=750 correction-750=0", "stock log in grams: " + moves.join(" "));
+await expectError("authenticated", admin, `update public.product_sizes set stock = 7 where id=$1`, [s250], "permission denied", "nobody writes a size's packs directly (they follow the product)");
 const stockView = await as("authenticated", admin, () => db.query(`select stock_state from public.stock_overview where size_id=$1`, [s250]));
-ok(stockView.rows[0].stock_state === "ok", "stock_overview view works");
-const custMoves = await as("authenticated", cust, () => db.query(`select count(*)::int c from public.stock_movements`));
+ok(stockView.rows[0].stock_state === "out", "stock_overview view works (0 g: out)");
+const custMoves = await as("authenticated", cust, () => db.query(`select count(*)::int c from public.product_stock_moves`));
 ok(custMoves.rows[0].c === 0, "customer sees no stock log");
 
 // Admin manual WhatsApp order with source + no minimum
@@ -272,7 +279,7 @@ ok(await switchTo("00000000-0000-4000-8000-000000000000", "cash") === false && a
 await db.query(`update public.orders set payment_status = 'paid' where id = $1`, [tlv.id]);
 ok(await switchTo(tlv.id, "bit_paybox") === false && await claim(tlv.id) === false, "a paid order can't be switched or claimed");
 const gone = await pmPlace({ payment_method: "bit_paybox", email: "pm-gone@example.test" });
-await as("authenticated", admin, () => db.query(`update public.orders set status = 'cancelled' where id = $1`, [gone.id]));
+await as("authenticated", admin, () => db.query(`select public.admin_set_status($1, 'cancelled', null)`, [gone.id]));
 ok(await claim(gone.id) === false && await switchTo(gone.id, "cash") === false, "nor can a cancelled one");
 const oldO = await pmPlace({ payment_method: "bit_paybox", email: "pm-old@example.test" });
 await db.query(`update public.orders set created_at = now() - interval '31 days' where id = $1`, [oldO.id]);
