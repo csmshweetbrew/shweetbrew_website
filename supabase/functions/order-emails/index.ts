@@ -241,18 +241,17 @@ export function customerEmail(order: Order, items: Item[], siteUrl: string) {
   // What happens next, by how they'll pay. The total isn't final while delivery is to be arranged.
   const m = order.payment_method;
   const payApp = m === "bit_paybox" && order.delivery_fee !== null ? methodText(m, he) : "";
-  const reach = (en: string, hebrew: string) => order.phone
-    ? T(`We'll call or message you to confirm ${en}`, `ניצור איתכם קשר בטלפון או בהודעה כדי לאשר ${hebrew}`)
-    : T(`We'll email you to confirm ${en}`, `נשלח לכם מייל כדי לאשר ${hebrew}`);
+  // Same words as the site's "Order placed" screen (2026-11-29): the delivery time comes by email
+  const emailTime = T("We'll email you with the delivery time.", "נשלח לכם מייל עם זמן המשלוח.");
   const next = !m
-    ? reach("it and arrange payment (Bit, PayBox, bank transfer, or cash in Modiin).", "אותה ולתאם תשלום (Bit, PayBox, העברה בנקאית, או מזומן במודיעין).")
+    ? T("We'll be in touch to confirm it and arrange payment (Bit, PayBox, bank transfer, or cash in Modiin).", "ניצור איתכם קשר כדי לאשר אותה ולתאם תשלום (Bit, PayBox, העברה בנקאית, או מזומן במודיעין).")
     : order.delivery_fee === null
-      ? reach("the delivery price and the final total.", "את מחיר המשלוח והסכום הסופי.")
+      ? T("We'll be in touch about the delivery price and the final total.", "ניצור קשר לגבי מחיר המשלוח והסכום הסופי.")
       : m === "bank_transfer"
-        ? reach("the delivery time and send the bank details.", "את זמן המשלוח ונשלח את פרטי הבנק.")
+        ? T("We'll send you the bank details. ", "נשלח לכם את פרטי הבנק. ") + emailTime
         : m === "cash"
-          ? reach("the delivery time. You pay in cash when you get it.", "את זמן המשלוח. משלמים במזומן בקבלה.")
-          : reach("the delivery time.", "את זמן המשלוח.");
+          ? T("You pay in cash when you get your order. ", "משלמים במזומן כשמקבלים את ההזמנה. ") + emailTime
+          : emailTime;
   const inner = `
     <p style="margin:0 0 4px;font-size:20px;font-weight:900">${esc(T(`Thanks${first ? `, ${first}` : ""}! We've got your order.`, `תודה${first ? `, ${first}` : ""}! קיבלנו את ההזמנה.`))}</p>
     <p style="margin:0 0 4px;font-size:15px;font-weight:700">${T("It's awaiting confirmation.", "היא ממתינה לאישור.")}</p>
