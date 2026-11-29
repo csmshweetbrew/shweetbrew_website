@@ -106,7 +106,7 @@ When an order is marked paid, the customer gets **"We've got your payment for SB
 
 **Switching this on for an existing project** (needs migration `0018`): paste the new `order-emails` code and deploy, tick **Update** on the webhook, then run `0018_payment_method.sql` once. The site works before that too; the choice just isn't kept and "I've paid" and "Choose another way to pay" don't show.
 
-The number and the PayBox link are in `client/src/lib/payMethods.ts` (the number is also in `order-emails`). If you join PayBox for business, put your personal link in `PAYBOX_LINK` there.
+The number, the Bit link and the PayBox link are in `client/src/lib/payMethods.ts` (the number is also in `order-emails`). "Open Bit" and "Open PayBox" show on phones only. If you join PayBox for business, put your personal link in `PAYBOX_LINK` there.
 
 Orders you log by hand as an admin (WhatsApp/phone) only email the customer (if it has an email), not you.
 
