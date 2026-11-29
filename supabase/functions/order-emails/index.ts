@@ -55,11 +55,14 @@ type Order = {
   payment_changes?: number;
   payment_status?: string;
   status?: string;
+  paid_at?: string | null; // since migration 0024: the first time it was marked paid
 };
 
 type Item = {
   product_name: string;
   category_name: string | null;
+  product_name_he?: string | null; // since migration 0024
+  category_name_he?: string | null;
   size_label: string;
   unit_price: number | string;
   quantity: number;
@@ -160,16 +163,28 @@ function frame(inner: string, he: boolean) {
 </div>`;
 }
 
+/** "250g" → "250 גרם" for Hebrew emails (only for showing; the order keeps the size as it is) */
+function sizeText(size: string, he: boolean) {
+  if (!he) return size;
+  const m = /^([\d.]+)\s*(kg|g|ml|l)$/i.exec(size.trim());
+  if (!m) return size;
+  return `${m[1]} ${({ kg: "ק״ג", g: "גרם", ml: "מ״ל", l: "ליטר" } as Record<string, string>)[m[2].toLowerCase()]}`;
+}
+
 function itemsTable(items: Item[], order: Order, he: boolean) {
   const align = he ? "left" : "right";
-  const rows = items.map((it) => `
+  const rows = items.map((it) => {
+    const name = (he && it.product_name_he) || it.product_name;
+    const cat = (he && it.category_name_he) || it.category_name;
+    return `
       <tr>
         <td style="padding:10px 0;border-bottom:1px solid #eee5d8;font-size:15px">
-          <b>${esc(it.product_name)}</b>${it.category_name ? ` <span style="color:#867f77">· ${esc(it.category_name)}</span>` : ""}<br>
-          <span style="color:#5a534c;font-size:14px">${esc(it.size_label)} × ${esc(it.quantity)}${it.quantity > 1 ? ` · ${he ? `${shekel(it.unit_price)} ליחידה` : `${shekel(it.unit_price)} each`}` : ""}</span>
+          <b>${esc(name)}</b>${cat ? ` <span style="color:#867f77">· ${esc(cat)}</span>` : ""}<br>
+          <span style="color:#5a534c;font-size:14px">${esc(sizeText(it.size_label, he))} × ${esc(it.quantity)}${it.quantity > 1 ? ` · ${he ? `${shekel(it.unit_price)} ליחידה` : `${shekel(it.unit_price)} each`}` : ""}</span>
         </td>
         <td style="padding:10px 0;border-bottom:1px solid #eee5d8;font-size:15px;text-align:${align};white-space:nowrap;vertical-align:top">${shekel(it.line_total)}</td>
-      </tr>`).join("");
+      </tr>`;
+  }).join("");
   const line = (label: string, value: string, strong = false) => `
       <tr>
         <td style="padding:${strong ? "10px 0 0" : "6px 0 0"};font-size:${strong ? "18px" : "15px"};${strong ? "font-weight:900" : "color:#5a534c"}">${label}</td>
@@ -338,11 +353,15 @@ async function loadItems(env: Env, orderId: string, f: typeof fetch): Promise<It
   const key = env.SERVICE_KEY || env.SUPABASE_SERVICE_ROLE_KEY || "";
   const headers: Record<string, string> = { apikey: key, Accept: "application/json" };
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`; // legacy JWT keys
-  const url = `${base}/rest/v1/order_items?order_id=eq.${encodeURIComponent(orderId)}` +
-    `&select=product_name,category_name,size_label,unit_price,quantity,line_total&order=id.asc`;
+  const cols = "product_name,category_name,size_label,unit_price,quantity,line_total";
+  const url = (withHe: boolean) => `${base}/rest/v1/order_items?order_id=eq.${encodeURIComponent(orderId)}` +
+    `&select=${cols}${withHe ? ",product_name_he,category_name_he" : ""}&order=id.asc`;
+  let withHe = true;
   // The webhook fires after the order is saved, items included; retry once just in case.
   for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await f(url, { headers });
+    let r = await f(url(withHe), { headers });
+    // A database without migration 0024 has no Hebrew name columns: ask without them
+    if (r.status === 400 && withHe) { withHe = false; r = await f(url(false), { headers }); }
     if (!r.ok) throw new Error(`order_items: ${r.status} ${await r.text()}`);
     const rows = (await r.json()) as Item[];
     if (rows.length) return rows;
@@ -375,7 +394,8 @@ export async function handleRequest(req: Request, env: Env, f: typeof fetch = fe
   const old = payload.type === "UPDATE" ? payload.old_record : null;
   const justClaimed = !!old && !!order?.payment_claimed_at && !old.payment_claimed_at;
   const justChanged = !!old && Number(order?.payment_changes ?? 0) > Number(old.payment_changes ?? 0);
-  const justPaid = !!old && order?.payment_status === "paid" && old.payment_status !== "paid" && order.status !== "cancelled";
+  // Only the first time it's marked paid (0024 keeps paid_at once set), so unpaid → paid again doesn't email twice
+  const justPaid = !!old && order?.payment_status === "paid" && old.payment_status !== "paid" && order.status !== "cancelled" && !old.paid_at;
   if (payload.table !== "orders" || !order?.id || (payload.type !== "INSERT" && !justClaimed && !justChanged && !justPaid)) {
     return json(200, { skipped: "not a new order" });
   }
