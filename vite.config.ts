@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
+import { seoPages } from "./seo-build";
 
 // =============================================================================
 // Manus Debug Collector - Vite Plugin
@@ -215,6 +216,7 @@ const plugins = [
   devOnly(vitePluginManusRuntime()),
   vitePluginManusDebugCollector(),
   vitePluginStorageProxy(),
+  seoPages(), // the Hebrew page at /he, hreflang, the text crawlers read, sitemap.xml and llms.txt (seo-build.ts)
 ];
 
 export default defineConfig({

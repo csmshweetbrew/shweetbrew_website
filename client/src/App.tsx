@@ -17,6 +17,8 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      {/* The same page in Hebrew (its own address for search engines; LanguageContext picks Hebrew) */}
+      <Route path={"/he"} component={Home} />
       {OPEN_LEGAL_PAGES.map((p) => (
         <Route key={p.path} path={p.path}>
           <Suspense fallback={<div className="min-h-screen" />}><Legal page={p} /></Suspense>

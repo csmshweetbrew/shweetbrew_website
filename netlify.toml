@@ -16,7 +16,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-a96kOG07GNPCKuLtN+wwY3B6Sdhg3puMRiAT0s8elZM=' 'sha256-F5eEUYSWJ+ldDXq3X1R5xSQjuDKhNixKisP+l3oncMY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tgudknahqdipdodahbpe.supabase.co; font-src 'self'; connect-src 'self' https://tgudknahqdipdodahbpe.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-a96kOG07GNPCKuLtN+wwY3B6Sdhg3puMRiAT0s8elZM=' 'sha256-J4h82mfgdY+N0QeVOfdhTTM1YYGhtFQF7bOL4F1oVvM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tgudknahqdipdodahbpe.supabase.co; font-src 'self'; connect-src 'self' https://tgudknahqdipdodahbpe.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
@@ -41,7 +41,27 @@
   [headers.values]
     Cache-Control = "public, max-age=604800, stale-while-revalidate=2592000"
 
+# The Hebrew home page (built by seo-build.ts); /he/ goes to /he so there is one address
+[[redirects]]
+  from = "/he/"
+  to = "/he"
+  status = 301
+
+[[redirects]]
+  from = "/he.html"
+  to = "/he"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/he"
+  to = "/he.html"
+  status = 200
+
+# Any other address: the site shows its "page not found", and search engines get a real 404
+# (it was 200, so Google could index made-up addresses as copies of the home page). / and the
+# files that exist are served first. When the legal pages go live, list each one here with status 200.
 [[redirects]]
   from = "/*"
   to = "/index.html"
-  status = 200
+  status = 404

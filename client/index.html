@@ -28,7 +28,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Business details for Google. No ratings, opening hours or street address: only what the owner confirmed. -->
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"OnlineStore","name":"Shweet Brew","url":"https://shweetbrew.com/","logo":"https://shweetbrew.com/icon-512.png","image":"https://shweetbrew.com/images/share.jpg","description":"South African biltong, boerewors and drywors, American-style jerky and sauces. Made in Modiin, delivered across Israel.","email":"urimarks@gmail.com","telephone":"+972584132576","address":{"@type":"PostalAddress","addressLocality":"Modiin","addressCountry":"IL"},"areaServed":"IL"}
+      {"@context":"https://schema.org","@type":"OnlineStore","name":"Shweet Brew","url":"https://shweetbrew.com/","logo":"https://shweetbrew.com/icon-512.png","image":"https://shweetbrew.com/images/share.jpg","description":"South African biltong, boerewors and drywors, American-style jerky and sauces. Made in Modiin, delivered across Israel.","email":"urimarks@gmail.com","telephone":"+972584132576","address":{"@type":"PostalAddress","addressLocality":"Modiin","addressCountry":"IL"},"areaServed":"IL","sameAs":["https://instagram.com/shweetbrew","https://facebook.com/shweetbrew"]}
     </script>
     <!--
       Self-hosted fonts (files in client/public/fonts, from Fontsource).
@@ -44,7 +44,7 @@
          Hebrew visitors: set Hebrew before the first paint and preload the Hebrew faces (the language is remembered in localStorage).
          Both are one line on purpose: netlify.toml's Content-Security-Policy lists their SHA-256 (check: node scripts/check-csp.mjs). -->
     <script>try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("reveal-on")}catch(e){}</script>
-    <script>try{if(localStorage.getItem("shweet-brew-language")==="he"){document.documentElement.lang="he";document.documentElement.dir="rtl";["open-sans-hebrew-700-normal","open-sans-hebrew-800-normal","open-sans-latin-700-normal"].forEach(function(f){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href="/fonts/"+f+".woff2";document.head.appendChild(l)})}}catch(e){}</script>
+    <script>try{var p=location.pathname;if(p==="/he"||p.indexOf("/he/")===0||localStorage.getItem("shweet-brew-language")==="he"){document.documentElement.lang="he";document.documentElement.dir="rtl";["open-sans-hebrew-700-normal","open-sans-hebrew-800-normal","open-sans-latin-700-normal"].forEach(function(f){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href="/fonts/"+f+".woff2";document.head.appendChild(l)})}}catch(e){}</script>
     <style>
       @font-face { font-family: "Bebas Neue"; font-style: normal; font-weight: 400; font-display: block; src: url(/fonts/bebas-neue-latin-400-normal.woff2) format("woff2"); }
       @font-face { font-family: "Lato"; font-style: normal; font-weight: 400; font-display: block; src: url(/fonts/lato-latin-400-normal.woff2) format("woff2"); }
