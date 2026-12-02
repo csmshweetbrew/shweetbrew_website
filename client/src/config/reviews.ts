@@ -10,6 +10,11 @@
 export const GOOGLE_REVIEWS_LINK =
   "https://www.google.com/maps/place/Shweet+Brew/@31.903635,34.993301,17z/data=!4m8!3m7!1s0x9658db83fe337bd:0x6a4c755c838010e9!8m2!3d31.903635!4d34.9958759!9m1!1b1!16s%2Fg%2F11kk14r7x7";
 
+/** Opens Google's "write a review" form for Shweet Brew directly. Place ID from Google's Place ID
+ *  Finder (2026-12-02), checked: it opens the form for Shweet Brew, Leshem St, Modi'in. */
+export const GOOGLE_PLACE_ID = "ChIJvTfjP7iNZQkR6RCAg1x1TGo";
+export const GOOGLE_WRITE_REVIEW_LINK = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`;
+
 export const GOOGLE_RATING = { score: "5.0", count: 25, checked: "2026-12-02" };
 
 export type Review = {

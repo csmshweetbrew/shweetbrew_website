@@ -11,7 +11,7 @@ import { Star, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { translations } from "@/config/languages";
 import { FlagIsrael } from "@/components/Flags";
-import { FEATURED, GOOGLE_RATING, GOOGLE_REVIEWS_LINK, PRODUCT_HE, REVIEWS as reviews, type Review } from "@/config/reviews";
+import { FEATURED, GOOGLE_RATING, GOOGLE_REVIEWS_LINK, GOOGLE_WRITE_REVIEW_LINK, PRODUCT_HE, REVIEWS as reviews, type Review } from "@/config/reviews";
 import { scrollToTarget } from "@/lib/smoothScroll";
 
 function StarRating({ rating, big = false }: { rating: number; big?: boolean }) {
@@ -239,7 +239,7 @@ export default function ReviewsSection() {
               {language === "en" ? "Read all on Google" : "לכל הביקורות בגוגל"}
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
             </a>
-            <a className="reviews-btn is-leave" href={GOOGLE_REVIEWS_LINK} target="_blank" rel="noopener noreferrer">
+            <a className="reviews-btn is-leave" href={GOOGLE_WRITE_REVIEW_LINK} target="_blank" rel="noopener noreferrer">
               {language === "en" ? "Leave a review" : "כתבו ביקורת"}
             </a>
           </div>
