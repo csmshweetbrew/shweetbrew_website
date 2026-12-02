@@ -1,7 +1,7 @@
 /*
  * SHWEETBREW HOME PAGE - SINGLE PAGE FORMAT
  * All sections consolidated into one page with smooth scroll navigation
- * Flow: Landing → Products → Delivery → Order → Reviews → About → Contact
+ * Flow: Landing → Products → Reviews → Delivery → Order → About → FAQ → Contact
  */
 
 import HeroSection from "@/components/HeroSection";
@@ -35,6 +35,11 @@ export default function Home() {
         <ProductsSection />
       </section>
 
+      {/* Reviews, right after the products: where people decide (Round 1, 2026-12-02) */}
+      <section>
+        <ReviewsSection />
+      </section>
+
       {/* Delivery Section */}
       <section>
         <DeliverySection />
@@ -43,11 +48,6 @@ export default function Home() {
       {/* Order Section */}
       <section>
         <OrderSection />
-      </section>
-
-      {/* Reviews Section */}
-      <section>
-        <ReviewsSection />
       </section>
 
       {/* About Section - PRIORITY */}

@@ -534,6 +534,10 @@
   @media (hover: hover) { .hero-btn:hover { filter: brightness(1.08); transform: translateY(-2px); } }
   .hero-btn-red { background-color: var(--accent); color: var(--accent-foreground); }
   .hero-btn-green { background-color: #25D366; color: #052b13; }
+  /* Round 1 (2026-12-02): shopping is the one big button; contact is a quiet text link next to it */
+  .hero-actions.is-shop-first { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; }
+  .hero-btn-quiet { font-family: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0; color: var(--brand-cream-dim); text-decoration: underline; text-underline-offset: 0.2em; padding: 0.75rem 0.5rem; background: none; }
+  @media (hover: hover) { .hero-btn-quiet:hover { color: var(--foreground); transform: none; filter: none; } }
 
   .hero-trust {
     width: 100%;
@@ -568,7 +572,7 @@
     .hero-range { padding: 0.7rem; }
     .hero-range-go { width: 1.8rem; height: 1.8rem; top: 0.55rem; inset-inline-end: 0.55rem; }
     .hero-range-line { font-size: 0.74rem; }
-    .hero-actions { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+    .hero-actions, .hero-actions.is-shop-first { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
     .hero-btn { font-size: 1.3rem; padding: 0.85rem 1rem; }
     .hero-trust li { flex-direction: column; text-align: center; gap: 0.35rem; font-size: 0.95rem; }
   }
@@ -1047,6 +1051,40 @@
   @media (hover: hover) { .review-card:hover .review-card-link { background-color: var(--accent); border-color: var(--accent); } }
   .reviews-track.is-dragging .review-card { pointer-events: none; }
 
+  /* Round 1 (2026-12-02): reviews in the spotlight. Long reviews keep their line breaks, up to 7 lines */
+  .review-text { unicode-bidi: plaintext; text-align: start; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+  .reviews-score { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.25rem; }
+  .reviews-score-num { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3.75rem, 8vw, 5.5rem); line-height: 0.85; letter-spacing: 0.02em; color: var(--foreground); }
+  .reviews-score-side { display: grid; gap: 0.3rem; }
+  .reviews-score-side a { font-weight: 700; color: var(--brand-cream-dim); text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (hover: hover) { .reviews-score-side a:hover { color: var(--foreground); } }
+  .reviews-score-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-inline-start: auto; }
+  .reviews-btn { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.9rem; padding: 0.6rem 1.1rem; border-radius: 4px; border: 1px solid oklch(1 0 0 / 0.25); background-color: var(--card); color: var(--foreground); font-weight: 700; font-size: 0.95rem; transition: border-color 0.2s, background-color 0.2s; }
+  .reviews-btn.is-leave { border-color: oklch(0.75 0.15 75 / 0.6); color: oklch(0.83 0.13 80); }
+  @media (hover: hover) { .reviews-btn:hover { border-color: var(--foreground); } .reviews-btn.is-leave:hover { background-color: oklch(0.75 0.15 75 / 0.12); } }
+  .reviews-featured { margin: 2.25rem 0 0; max-width: 52rem; }
+  .reviews-featured blockquote { margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.7rem, 4.2vw, 3rem); line-height: 1.2; color: var(--foreground); text-wrap: balance; }
+  .reviews-featured figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.9rem; font-weight: 700; color: var(--foreground); }
+  .reviews-featured figcaption span { font-weight: 400; color: var(--brand-cream-dim); }
+  html[dir="rtl"] .reviews-featured blockquote { text-align: left; }
+  html[dir="rtl"] .reviews-featured figcaption { direction: ltr; justify-content: flex-start; }
+  @media (max-width: 639px) { .reviews-score-actions { margin-inline-start: 0; width: 100%; } .reviews-btn { flex: 1; justify-content: center; } }
+
+  /* The rating under the hero buttons */
+  .hero-rating { position: relative; z-index: 1; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.9rem; padding: 0.4rem 0.75rem; border-radius: 999px; background: none; color: var(--brand-cream-dim); font-size: 0.95rem; cursor: pointer; }
+  .hero-rating strong { color: var(--foreground); font-size: 1.05rem; }
+  .hero-rating-stars { display: inline-flex; gap: 1px; color: oklch(0.75 0.15 75); }
+  .hero-rating-stars svg { fill: currentColor; }
+  @media (hover: hover) { .hero-rating:hover { color: var(--foreground); background-color: oklch(1 0 0 / 0.06); } }
+
+  /* One real line from a Google review, in the product panel */
+  .info-quote { margin: 0; padding: 0.85rem 1rem; border-radius: 6px; background-color: var(--card); }
+  .info-quote blockquote { margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.05rem; line-height: 1.4; color: var(--foreground); }
+  .info-quote figcaption { margin-top: 0.4rem; font-size: 0.85rem; color: var(--brand-cream-dim); }
+  .info-quote figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  .info-quote-stars { margin-inline-end: 0.4rem; color: oklch(0.75 0.15 75); letter-spacing: 0.05em; }
+  .info-quote blockquote { unicode-bidi: plaintext; text-align: start; } /* English or Hebrew, each in its own direction */
+
   .reviews-track {
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -1080,34 +1118,39 @@
   /* ---------- Delivery price board ---------- */
   .delivery-inner { max-width: 70rem; margin-inline: auto; padding-inline: clamp(0.6rem, 4vw, 3rem); }
 
-  .delivery-top {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1.25rem 3rem;
-    align-items: end;
-    margin-bottom: 1.6rem;
-  }
 
-  .delivery-cutoff { text-align: end; }
 
-  .delivery-cutoff-label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-  }
-  html[lang="he"] .delivery-cutoff-label { letter-spacing: 0; }
 
-  .delivery-cutoff-value {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(2.1rem, 4vw, 3rem);
-    line-height: 0.95;
-    letter-spacing: 0.03em;
-    color: var(--foreground);
-    white-space: nowrap;
-  }
-  .delivery-cutoff-value span { color: var(--accent); }
+
+  /* Round 1 (2026-12-02): the town checker leads the section; the board folds under "All areas and days" */
+  .delivery-check { display: grid; gap: 0.6rem; max-width: 34rem; margin: 1.75rem 0 1.25rem; padding: 1.1rem; border-radius: 6.4px; background-color: var(--card); border: 1px solid color-mix(in oklab, var(--brand-israeli-blue-light) 45%, transparent); }
+  .delivery-check h3 { margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.75rem; line-height: 1; letter-spacing: 0.04em; color: var(--foreground); }
+  .delivery-check > label { font-size: 0.85rem; font-weight: 700; color: var(--brand-cream-dim); }
+  .delivery-check-input { display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.75rem; min-height: 3rem; border-radius: 4px; border: 1px solid oklch(1 0 0 / 0.2); background-color: oklch(0.10 0.005 60); color: var(--brand-israeli-blue-light); }
+  .delivery-check-input:focus-within { border-color: var(--brand-israeli-blue-light); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-israeli-blue-light) 25%, transparent); }
+  .delivery-check-input input { flex: 1; min-width: 0; min-height: 2.9rem; background: none; border: 0; outline: none; color: var(--foreground); font-size: 1rem; }
+  .delivery-check-input input::placeholder { color: var(--muted-foreground); }
+  .delivery-check-list { display: grid; margin: 0; padding: 0; list-style: none; border-radius: 4px; overflow: hidden; border: 1px solid oklch(1 0 0 / 0.1); }
+  .delivery-check-list button { width: 100%; min-height: 3rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.45rem 0.75rem; text-align: start; border-top: 1px solid oklch(1 0 0 / 0.08); background-color: oklch(0.10 0.005 60); color: var(--foreground); cursor: pointer; }
+  .delivery-check-list li:first-child button { border-top: 0; }
+  @media (hover: hover) { .delivery-check-list button:hover { background-color: color-mix(in oklab, var(--brand-israeli-blue-light) 15%, oklch(0.10 0.005 60)); } }
+  .delivery-check-list strong { display: block; font-size: 0.95rem; }
+  .delivery-check-list span span { display: block; font-size: 0.8rem; color: var(--brand-cream-dim); }
+  .delivery-check-fee { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; letter-spacing: 0.03em; color: var(--accent); white-space: nowrap; }
+  .delivery-check-none { margin: 0; font-size: 0.9rem; color: var(--brand-cream-dim); }
+  .delivery-check-result { display: grid; gap: 0.35rem; padding: 0.8rem 0.9rem; border-radius: 4px; background-color: color-mix(in oklab, var(--brand-israeli-blue-light) 16%, transparent); animation: checkout-problems-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .delivery-check-yes { display: flex; align-items: flex-start; gap: 0.45rem; margin: 0; font-weight: 700; color: var(--foreground); }
+  .delivery-check-yes svg { flex-shrink: 0; margin-top: 0.1rem; color: oklch(0.72 0.17 145); }
+  .delivery-check-date, .delivery-check-days { margin: 0; font-size: 0.92rem; color: var(--brand-cream-dim); }
+  .delivery-check-date strong { color: var(--foreground); }
+  .delivery-check-save { justify-self: start; display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; min-height: 2.75rem; padding: 0.5rem 0.9rem; border-radius: 4px; border: 1px solid oklch(0.94 0.025 75 / 0.35); color: var(--foreground); font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+  .delivery-check-save:disabled { border-color: transparent; color: oklch(0.72 0.17 145); cursor: default; padding-inline: 0; }
+  @media (hover: hover) { .delivery-check-save:not(:disabled):hover { border-color: var(--foreground); } }
+  .delivery-all > summary { list-style: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; margin-bottom: 0.75rem; cursor: pointer; font-weight: 700; color: var(--foreground); text-decoration: underline; text-underline-offset: 0.25em; }
+  .delivery-all > summary::-webkit-details-marker { display: none; }
+  .delivery-all > summary svg { transition: transform 0.2s; }
+  .delivery-all[open] > summary svg { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .delivery-check-result { animation: none; } .delivery-all > summary svg { transition: none; } }
 
   .delivery-board {
     display: grid;
@@ -1191,8 +1234,6 @@
   }
 
   @media (max-width: 639px) {
-    .delivery-top { grid-template-columns: minmax(0, 1fr); }
-    .delivery-cutoff { text-align: start; }
     .delivery-zone { font-size: 1.45rem; }
     .delivery-price { font-size: 2.2rem; }
     .delivery-row.is-hq .delivery-price { font-size: 1.9rem; }
@@ -1201,6 +1242,8 @@
 
   /* ---------- Product card: "Big Picture" ---------- */
   .product-card {
+    position: relative; /* the name's button covers the whole card (.product-open::after) */
+    cursor: pointer;
     display: grid;
     gap: 0.75rem;
     align-content: start;
@@ -1243,31 +1286,10 @@
     .product-card:hover .product-shot img { transform: scale(1.06); }
   }
 
-  .product-info-btn {
-    position: absolute;
-    top: 0.625rem;
-    z-index: 3;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    /* solid instead of a backdrop blur: 14 live blurs over photos made scrolling stutter */
-    background-color: oklch(0.10 0.005 60 / 0.88);
-    border: 1px solid oklch(1 0 0 / 0.18);
-    color: var(--foreground);
-    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
-  }
 
   /* a bigger area to tap than the round you see */
-  .product-info-btn::after { content: ""; position: absolute; inset: -0.55rem; }
 
   @media (hover: hover) {
-  .product-info-btn:hover {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    transform: scale(1.05);
-  }
   }
 
   /* 18+ on alcohol: a still mark in the corner opposite the (i) */
@@ -1301,80 +1323,57 @@
     color: oklch(0.90 0.03 0);
   }
 
-  .product-plus {
-    position: absolute;
-    bottom: 0.625rem;
-    z-index: 3;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 999px;
-    display: grid;
-    place-items: center;
-    background-color: var(--accent);
-    color: var(--accent-foreground);
-    box-shadow: 0 6px 16px oklch(0 0 0 / 0.5);
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s;
-  }
 
-  @media (hover: hover) { .product-plus:hover { transform: scale(1.1); } }
-  .product-plus-icon { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-  .product-card.is-open .product-plus-icon { transform: rotate(45deg); }
-  .product-plus.is-done { background-color: #25D366; }
 
-  .product-tray {
-    position: absolute;
-    inset: auto 0 0 0;
-    z-index: 2;
-    display: grid;
-    gap: 0.4rem;
-    padding: 2.5rem 0.625rem 4rem;
-    background: linear-gradient(to top, oklch(0.10 0.005 60 / 0.96) 60%, transparent);
-    transform: translateY(101%);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
 
-  .product-card.is-open .product-tray { transform: none; }
 
-  .product-tray-label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--brand-cream-dim);
-  }
 
-  .size-chip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    column-gap: 0.6rem;
-    min-height: 2.4rem;
-    padding: 0.35rem 0.55rem;
-    line-height: 1.15;
-    border-radius: 4px;
-    border: 1px solid color-mix(in oklab, var(--accent) 75%, transparent);
-    background-color: var(--background);
-    color: var(--foreground);
-    font-size: 0.78rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    text-align: center;
-    min-width: 0;
-    transition: background-color 0.15s, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-  }
 
-  @media (hover: hover) { .size-chip:hover:not(:disabled) { background-color: var(--accent); } }
   /* Sold-out size (live stock = 0): muted, not clickable */
-  .size-chip:disabled {
-    border-color: oklch(1 0 0 / 0.15);
-    color: var(--muted-foreground);
-    cursor: not-allowed;
-  }
-  .size-chip:active { transform: scale(0.94); }
 
   .product-text { display: grid; gap: 0.3rem; padding-inline: 0.125rem; }
+
+  /* Round 1, option A (2026-12-02): the flavour's colour (config/flavours.ts) on a label and a strip */
+  .product-flavour {
+    position: absolute;
+    bottom: 0.6rem;
+    inset-inline-start: 0.6rem;
+    z-index: 2;
+    max-width: calc(100% - 1.2rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 900;
+    line-height: 1.2;
+    box-shadow: 0 2px 8px oklch(0 0 0 / 0.45);
+  }
+  .product-flavour-bar { height: 4px; margin-top: -0.45rem; border-radius: 2px; background-color: var(--flavour); }
+  .product-open {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .product-open::after { content: ""; position: absolute; inset: 0; z-index: 3; }
+  .product-open:focus-visible { outline: none; }
+  .product-card:has(.product-open:focus-visible) .product-shot { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .product-taste {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: var(--brand-cream-dim);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 
   .product-name {
     font-family: 'Bebas Neue', sans-serif;
@@ -1396,7 +1395,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.25rem 0.75rem; /* no separator dot: it was left dangling when the price wrapped */
     font-size: 0.85rem;
     color: var(--brand-cream-dim);
   }
@@ -1429,6 +1428,53 @@
     will-change: transform;
   }
 
+  .info-buy { display: grid; gap: 0.75rem; }
+  .info-sizes { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .info-sizes legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 700; color: var(--foreground); }
+  .info-sizes > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: 0.5rem; }
+  .info-size {
+    display: grid;
+    place-items: center;
+    gap: 0.1rem;
+    min-height: 3.5rem;
+    padding: 0.35rem;
+    border-radius: 6px;
+    border: 2px solid oklch(1 0 0 / 0.15);
+    background-color: var(--card);
+    color: var(--foreground);
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .info-size strong { font-size: 1rem; }
+  .info-size span { font-size: 0.85rem; color: var(--brand-cream-dim); }
+  .info-size[aria-pressed="true"] { border-color: var(--accent); background-color: color-mix(in oklab, var(--accent) 14%, var(--card)); }
+  .info-size:disabled { opacity: 0.45; cursor: not-allowed; }
+  @media (hover: hover) { .info-size:hover:not(:disabled) { border-color: oklch(1 0 0 / 0.35); } .info-size[aria-pressed="true"]:hover { border-color: var(--accent); } }
+  .info-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.45rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    transition: filter 0.2s, background-color 0.2s;
+  }
+  @media (hover: hover) { .info-add:hover:not(:disabled) { filter: brightness(1.08); } }
+  .info-add:disabled:not(.is-added) { opacity: 0.5; cursor: not-allowed; }
+  .info-add.is-added { background-color: oklch(0.45 0.12 140); }
+  .info-more { border-top: 1px solid oklch(1 0 0 / 0.1); }
+  .info-more summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; cursor: pointer; font-size: 1rem; font-weight: 700; color: var(--foreground); }
+  .info-more summary::-webkit-details-marker { display: none; }
+  .info-more summary svg { flex-shrink: 0; transition: transform 0.2s; }
+  .info-more[open] summary svg { transform: rotate(180deg); }
+  html[lang="he"] .info-add { font-size: 1.15rem; }
+
   .info-modal-backdrop { animation: info-fade 0.25s ease-out both; }
   .info-modal { animation: info-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
   @keyframes info-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -1446,17 +1492,13 @@
   }
 
   @media (max-width: 639px) {
-    .product-plus { width: 2.75rem; height: 2.75rem; bottom: 0.4rem; }
-    .product-tray { padding: 1rem 0.4rem 3.4rem; gap: 0.35rem; background: oklch(0.10 0.005 60 / 0.96); }
-    .product-tray-label { font-size: 0.75rem; letter-spacing: 0.06em; }
-    .size-chip { flex-direction: column; min-height: 2.75rem; padding: 0.2rem; font-size: 0.85rem; }
-    .product-info-btn { width: 1.75rem; height: 1.75rem; top: 0.5rem; }
+    .product-flavour { font-size: 0.7rem; padding: 0.2rem 0.5rem; }
     .product-meta { font-size: 0.78rem; gap: 0.3rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .product-card, .cart-bump { animation: none; }
-    .product-shot, .product-shot img, .product-tray, .product-plus, .product-plus-icon { transition: none; }
+    .product-shot, .product-shot img { transition: none; }
   }
 
   /* Category tabs above the product grid */

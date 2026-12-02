@@ -246,6 +246,24 @@ export function getZoneByCity(cityName: string): DeliveryZone | null {
   return deliveryZones.find((z) => z.id === zoneId) || null;
 }
 
+/** Ignore case, spaces and punctuation, so "raanana" finds "Ra'anana" and "telaviv" finds "Tel Aviv" */
+const normTown = (t: string) => t.toLowerCase().replace(/[^a-z0-9֐-׿]/g, "");
+
+/** Towns matching what someone typed (English or Hebrew), with their area: towns that start with it first */
+export function findTowns(query: string, lang: Lang): { zone: DeliveryZone; town: string }[] {
+  const q = normTown(query);
+  if (!q) return [];
+  const hits: { zone: DeliveryZone; town: string; starts: boolean }[] = [];
+  for (const zone of deliveryZones) {
+    if (zone.id === "zone_everywhere_else") continue;
+    for (const t of zoneSearchTerms(zone)) {
+      const en = normTown(t.en), he = normTown(t.he);
+      if (en.includes(q) || he.includes(q)) hits.push({ zone, town: lang === "he" ? t.he : t.en, starts: en.startsWith(q) || he.startsWith(q) });
+    }
+  }
+  return hits.sort((a, b) => Number(b.starts) - Number(a.starts)).map(({ zone, town }) => ({ zone, town }));
+}
+
 /** The date and time in Israel, as a plain local Date */
 function israelNow(): Date {
   return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jerusalem" }));

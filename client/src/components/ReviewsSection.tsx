@@ -1,8 +1,9 @@
 /*
- * SHWEETBREW REVIEWS SECTION
- * Design: Dark background, gold star ratings, Playfair Display italic quotes
- * A scrollable row of reviews: swipe, drag, scroll or use the arrows.
- * It drifts slowly on its own and pauses as soon as the visitor touches it.
+ * SHWEETBREW REVIEWS SECTION (Round 1, 2026-12-02: right after the products, and bolder)
+ * Top: the Google rating large (5.0, stars, "25 Google reviews") with "Read all on Google" and
+ * "Leave a review", and one featured quote in big Playfair italic. Below: every review in a
+ * scrollable row (swipe, drag, scroll or the arrows) that drifts slowly and pauses when touched.
+ * Reviews, rating and count live in config/reviews.ts, word for word from Google Maps.
  */
 
 import { useRef, useEffect } from "react";
@@ -10,93 +11,17 @@ import { Star, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { translations } from "@/config/languages";
 import { FlagIsrael } from "@/components/Flags";
+import { FEATURED, GOOGLE_RATING, GOOGLE_REVIEWS_LINK, PRODUCT_HE, REVIEWS as reviews, type Review } from "@/config/reviews";
 import { scrollToTarget } from "@/lib/smoothScroll";
 
-type Review = {
-  id: number;
-  name: string;
-  rating: number;
-  text: string;
-  product?: string;
-  link: string;
-};
-
-const GOOGLE_MAPS_LINK = "https://www.google.com/maps/place/Shweet+Brew/@31.903635,34.993301,17z/data=!4m8!3m7!1s0x9658db83fe337bd:0x6a4c755c838010e9!8m2!3d31.903635!4d34.9958759!9m1!1b1!16s%2Fg%2F11kk14r7x7?entry=ttu&g_ep=EgoyMDI2MDcyMC4wIKXMDSoASAFQAw%3D%3D";
-
-const reviews: Review[] = [
-  {
-    id: 1,
-    name: "Hilton Giesenow",
-    rating: 5,
-    text: "I just finished a bag of Shweet Brew's delicious biltong and it was great, will definitely be buying again! Uri can also make different styles or order however you like it, so might try some different options out as well. Thanks for the great treat! The chilli was fantastic as well, by the way.",
-    product: "Biltong",
-    link: GOOGLE_MAPS_LINK,
-  },
-  {
-    id: 2,
-    name: "Craig Gerber",
-    rating: 5,
-    text: "Best biltong in town. Shweet brew chilli sauce is unbelievable and goes with everything",
-    product: "Biltong & Sauce",
-    link: GOOGLE_MAPS_LINK,
-  },
-  {
-    id: 3,
-    name: "Shmuel Shantall",
-    rating: 5,
-    text: "Shweet Brew totally enhanced our shabbat experience! Top quality taste and texture awakening the African in me! Look forward to my next biltong binge",
-    product: "Biltong",
-    link: GOOGLE_MAPS_LINK,
-  },
-  {
-    id: 4,
-    name: "Avi Ettinger",
-    rating: 5,
-    text: "First time trying these South African snacks - Amazing!! Thanks you Uri!! It was a pleasure meeting you and will definitely be back for more",
-    product: "South African Snacks",
-    link: GOOGLE_MAPS_LINK,
-  },
-  {
-    id: 5,
-    name: "Akiva Yach",
-    rating: 5,
-    text: "Amazing biltong, Uri is always full of energy and is dedicated to his art.",
-    product: "Biltong",
-    link: GOOGLE_MAPS_LINK,
-  },
-  {
-    id: 6,
-    name: "Miriam Gozani",
-    rating: 5,
-    text: "Best biltong I have tasted in a long time. Totally addictive.",
-    product: "Biltong",
-    link: GOOGLE_MAPS_LINK,
-  },
-  {
-    id: 7,
-    name: "Moshe Sevitz",
-    rating: 5,
-    text: "Excellent service, even better biltong. If 10 stars was an option I'd choose 11.",
-    product: "Biltong",
-    link: GOOGLE_MAPS_LINK,
-  },
-  {
-    id: 8,
-    name: "Avigdor Book",
-    rating: 5,
-    text: "Great product! Tastes awesome and nothing like service with a smile :)",
-    product: "Biltong",
-    link: GOOGLE_MAPS_LINK,
-  },
-];
-
-function StarRating({ rating }: { rating: number }) {
+function StarRating({ rating, big = false }: { rating: number; big?: boolean }) {
   return (
-    <div className="flex gap-0.5">
+    <div className="flex gap-0.5" role="img" aria-label={`${rating} / 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
-          className="w-4 h-4"
+          aria-hidden="true"
+          className={big ? "w-6 h-6" : "w-4 h-4"}
           style={{
             color: i <= rating ? "oklch(0.75 0.15 75)" : "oklch(0.30 0.005 60)",
             fill: i <= rating ? "oklch(0.75 0.15 75)" : "none",
@@ -107,8 +32,6 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-const PRODUCT_HE: Record<string, string> = { Biltong: "בילטונג", "Biltong & Sauce": "בילטונג ורוטב", "South African Snacks": "חטיפים דרום אפריקאיים" };
-
 function ReviewCard({ review, copy }: { review: Review; copy: boolean }) {
   const { language } = useLanguage();
   const he = language === "he";
@@ -116,7 +39,7 @@ function ReviewCard({ review, copy }: { review: Review; copy: boolean }) {
     <a
       aria-hidden={copy || undefined}
       tabIndex={copy ? -1 : undefined}
-      href={review.link}
+      href={GOOGLE_REVIEWS_LINK}
       draggable={false}
       target="_blank"
       rel="noopener noreferrer"
@@ -130,7 +53,7 @@ function ReviewCard({ review, copy }: { review: Review; copy: boolean }) {
     >
       <StarRating rating={review.rating} />
       <p
-        className="font-quote mt-3 mb-4 text-sm leading-relaxed"
+        className="review-text font-quote mt-3 mb-4 text-sm leading-relaxed"
         style={{
           color: "oklch(0.85 0.020 75)",
           fontFamily: "'Playfair Display', serif",
@@ -300,16 +223,36 @@ export default function ReviewsSection() {
             {translations.reviews.title[language]}{" "}
             <span style={{ color: "var(--accent)" }}>{translations.reviews.haveSpoken[language]}</span>
           </h2>
-          <div className="flex items-center gap-2 mb-2">
-            <div className="flex">
-              {[1,2,3,4,5].map(i => (
-                <Star key={i} className="w-5 h-5" style={{ color: "oklch(0.75 0.15 75)", fill: "oklch(0.75 0.15 75)" }} />
-              ))}
-            </div>
-            <span className="font-body font-bold text-lg" style={{ color: "oklch(0.94 0.025 75)" }}>5.0</span>
-            <span className="font-body text-sm" style={{ color: "oklch(0.68 0.015 75)" }}>{translations.reviews.happyCustomers[language]}</span>
+        </div>
+
+        {/* The rating, large, with the way to Google */}
+        <div className="reviews-score">
+          <span className="reviews-score-num">{GOOGLE_RATING.score}</span>
+          <div className="reviews-score-side">
+            <StarRating rating={5} big />
+            <a href={GOOGLE_REVIEWS_LINK} target="_blank" rel="noopener noreferrer">
+              {language === "en" ? `${GOOGLE_RATING.count} Google reviews` : `${GOOGLE_RATING.count} ביקורות בגוגל`}
+            </a>
+          </div>
+          <div className="reviews-score-actions">
+            <a className="reviews-btn" href={GOOGLE_REVIEWS_LINK} target="_blank" rel="noopener noreferrer">
+              {language === "en" ? "Read all on Google" : "לכל הביקורות בגוגל"}
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a className="reviews-btn is-leave" href={GOOGLE_REVIEWS_LINK} target="_blank" rel="noopener noreferrer">
+              {language === "en" ? "Leave a review" : "כתבו ביקורת"}
+            </a>
           </div>
         </div>
+
+        {/* One quote, big */}
+        <figure className="reviews-featured">
+          <blockquote lang="en" dir="ltr">“{FEATURED.quote}”</blockquote>
+          <figcaption>
+            <FlagIsrael className="w-5 h-3.5 rounded-[1px]" /> {reviews.find((r) => r.id === FEATURED.id)?.name}
+            <span>· {language === "en" ? "Google review" : "ביקורת בגוגל"}</span>
+          </figcaption>
+        </figure>
       </div>
 
       {/* Scrollable row */}
@@ -338,12 +281,6 @@ export default function ReviewsSection() {
 
       {/* CTA */}
       <div className="container mt-12 text-center">
-        <p
-          className="font-body text-sm mb-4"
-          style={{ color: "oklch(0.68 0.015 75)" }}
-        >
-          {translations.reviews.joinHundreds[language]}
-        </p>
         <button
           onClick={handleScrollToProducts}
           className="inline-flex items-center gap-2 px-6 py-3 rounded font-body font-bold text-sm transition-all hover:scale-105 border cursor-pointer"

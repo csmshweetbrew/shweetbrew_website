@@ -19,9 +19,9 @@ import { getPrimaryColor } from "@/config/colors";
 import { openCart } from "@/lib/shopFilter";
 import { scrollToTarget } from "@/lib/smoothScroll";
 
-const LINKS = ["products", "delivery", "reviews", "about", "faq", "contact"] as const;
+const LINKS = ["products", "reviews", "delivery", "about", "faq", "contact"] as const; // page order (reviews moved up, 2026-12-02)
 // Every section on the page, in order, so a section without a link (Order) doesn't light up the one before it
-const SECTIONS = ["landing", "products", "delivery", "order", "reviews", "about", "faq", "contact"];
+const SECTIONS = ["landing", "products", "reviews", "delivery", "order", "about", "faq", "contact"];
 
 /** The section under the bar right now */
 function currentSection(): string {

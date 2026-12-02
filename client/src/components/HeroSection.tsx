@@ -6,10 +6,12 @@
  *  2. Four big photo tiles, one per range (Biltong, Jerky, Boerewors, Sauces & Shots),
  *     each with its starting price. A tap opens the products section on that range.
  *  3. Shop all products / Contact us (scrolls to the contact section).
- *  4. Trust row: Made in Israel · SA roots · Kosher ingredients, not certified.
+ *  4. The Google rating (5.0 · 25 reviews), scrolling to the reviews (Round 1, 2026-12-02).
+ *  5. Trust row: Made in Israel · SA roots · Kosher ingredients, not certified.
  */
 
-import { ArrowRight, MessageCircle, ShoppingCart } from "lucide-react";
+import { ArrowRight, ShoppingCart, Star } from "lucide-react";
+import { GOOGLE_RATING } from "@/config/reviews";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { translations } from "@/config/languages";
 import type { ProductCategory } from "@/config/products";
@@ -127,18 +129,27 @@ export default function HeroSection() {
         </div>
 
         {/* 3. Main actions */}
-        <div className="hero-actions" data-reveal="" style={{ ["--reveal-delay" as string]: "600ms" }}>
+        {/* Shopping first; contact is a quiet link (Round 1, 2026-12-02) */}
+        <div className="hero-actions is-shop-first" data-reveal="" style={{ ["--reveal-delay" as string]: "600ms" }}>
           <button type="button" className="hero-btn hero-btn-red" onClick={() => openShop("all")}>
             <ShoppingCart className="w-5 h-5" aria-hidden="true" />
             {L("Shop all products", "לכל המוצרים")}
           </button>
-          <button type="button" className="hero-btn hero-btn-green" onClick={() => scrollToTarget("#contact")}>
-            <MessageCircle className="w-5 h-5" aria-hidden="true" />
-            {L("Contact us", "צרו קשר")}
+          <button type="button" className="hero-btn hero-btn-quiet" onClick={() => scrollToTarget("#contact")}>
+            {L("Questions? Contact us", "שאלות? צרו קשר")}
           </button>
         </div>
 
-        {/* 4. Trust row */}
+        {/* 4. The Google rating: to the reviews right under the products */}
+        <button type="button" className="hero-rating" onClick={() => scrollToTarget("#reviews")} data-reveal="fade" style={{ ["--reveal-delay" as string]: "660ms" }}>
+          <span className="hero-rating-stars" role="img" aria-label={L("5 out of 5 stars", "5 מתוך 5 כוכבים")}>
+            {[0, 1, 2, 3, 4].map((i) => <Star key={i} className="w-4 h-4" aria-hidden="true" />)}
+          </span>
+          <strong>{GOOGLE_RATING.score}</strong>
+          <span>{L(`on Google · ${GOOGLE_RATING.count} reviews`, `בגוגל · ${GOOGLE_RATING.count} ביקורות`)}</span>
+        </button>
+
+        {/* 5. Trust row */}
         <ul className="hero-trust" data-reveal="fade" style={{ ["--reveal-delay" as string]: "720ms" }}>
           <li><FlagIsrael className="hero-flag" /><span>{L("Made in Israel", "תוצרת הארץ")}</span></li>
           <li><FlagSouthAfrica className="hero-flag" /><span>{L("SA roots", "שורשים דרום אפריקאיים")}</span></li>
